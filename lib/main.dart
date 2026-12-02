@@ -93,8 +93,8 @@ class _CalculatorPageState extends State<CalculatorPage> {
     });
   }
 
-  bool _isDigit(String key) => key.length == 1 && key.codeUnitAt(0) >= 48 &&
-      key.codeUnitAt(0) <= 57;
+  bool _isDigit(String key) =>
+      key.length == 1 && key.codeUnitAt(0) >= 48 && key.codeUnitAt(0) <= 57;
 
   void _clear() {
     _display = '0';
@@ -166,7 +166,9 @@ class _CalculatorPageState extends State<CalculatorPage> {
 
   void _calculate() {
     final currentValue = double.tryParse(_display);
-    if (_pendingOperator == null || _storedValue == null || currentValue == null) {
+    if (_pendingOperator == null ||
+        _storedValue == null ||
+        currentValue == null) {
       return;
     }
 
@@ -268,38 +270,56 @@ class _CalculatorPageState extends State<CalculatorPage> {
               const SizedBox(height: 20),
               Expanded(
                 flex: 5,
-                child: GridView.builder(
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: _keys.length,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 4,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
-                    childAspectRatio: 1.05,
-                  ),
-                  itemBuilder: (context, index) {
-                    final key = _keys[index];
-                    final foreground = key == '='
-                        ? colors.onPrimary
-                        : (const {'÷', '×', '−', '+'}.contains(key)
-                              ? colors.onPrimaryContainer
-                              : Colors.white);
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    const crossAxisCount = 4;
+                    const rowCount = 5;
+                    const crossAxisSpacing = 12.0;
+                    const mainAxisSpacing = 12.0;
+                    final itemWidth =
+                        (constraints.maxWidth -
+                            (crossAxisCount - 1) * crossAxisSpacing) /
+                        crossAxisCount;
+                    final itemHeight =
+                        (constraints.maxHeight -
+                            (rowCount - 1) * mainAxisSpacing) /
+                        rowCount;
 
-                    return FilledButton(
-                      onPressed: () => _press(key),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: _keyColor(key, colors),
-                        foregroundColor: foreground,
-                        padding: EdgeInsets.zero,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        textStyle: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w500,
-                        ),
+                    return GridView.builder(
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: _keys.length,
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: crossAxisCount,
+                        crossAxisSpacing: crossAxisSpacing,
+                        mainAxisSpacing: mainAxisSpacing,
+                        childAspectRatio: itemWidth / itemHeight,
                       ),
-                      child: Text(key),
+                      itemBuilder: (context, index) {
+                        final key = _keys[index];
+                        final foreground = key == '='
+                            ? colors.onPrimary
+                            : (const {'÷', '×', '−', '+'}.contains(key)
+                                  ? colors.onPrimaryContainer
+                                  : Colors.white);
+
+                        return FilledButton(
+                          key: ValueKey('calculator-key-$key'),
+                          onPressed: () => _press(key),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: _keyColor(key, colors),
+                            foregroundColor: foreground,
+                            padding: EdgeInsets.zero,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            textStyle: const TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          child: Text(key),
+                        );
+                      },
                     );
                   },
                 ),
