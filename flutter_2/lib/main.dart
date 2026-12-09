@@ -16,7 +16,7 @@ class MyApp extends StatelessWidget {
 
     return MaterialApp(
 
-      title: 'Flutter Demo',
+      title: 'Lance Xedrick Benin',
 
       theme: ThemeData(
 
