@@ -16,7 +16,7 @@ class MyApp extends StatelessWidget {
 
     return MaterialApp(
 
-      title: 'Lance Xedrick Benin',
+      title: 'Lance Xedrick Benin Counter',
 
       theme: ThemeData(
 
